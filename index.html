@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Leakage in Machine Learning | Research & Interactive Guide</title>
+<meta name="description" content="A research-based interactive guide to data leakage in classical ML, scientific reproducibility, LLM benchmark contamination, dynamic evaluation and automated auditing.">
+<style>
+:root{--bg:#08111f;--surface:#101d30;--surface2:#162840;--line:#29415d;--ink:#eef5fc;--muted:#b4c4d6;--cyan:#5de0e8;--blue:#81b5ff;--red:#ff7185;--green:#5de0a7;--amber:#ffd27c;--purple:#c7a5ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#163753 0,transparent 36%),var(--bg);color:var(--ink);font:16px/1.68 Inter,Segoe UI,Arial,sans-serif}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(1160px,90vw);margin:auto}
+.hero{padding:76px 0 48px;border-bottom:1px solid var(--line)}.eyebrow{color:var(--cyan);font-size:.75rem;letter-spacing:2px;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(2.4rem,6vw,5.2rem);line-height:1.02;letter-spacing:-2px;margin:14px 0;max-width:950px}h1 span{color:var(--cyan)}h2{font-size:clamp(1.65rem,3.4vw,2.65rem);line-height:1.12;margin:8px 0 14px;letter-spacing:-.7px}h3{margin:0 0 8px;font-size:1.13rem}.lead{font-size:1.15rem;color:var(--muted);max-width:850px}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--muted);font-size:.8rem}
+nav{position:sticky;top:0;z-index:10;background:#08111feF;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}nav .wrap{display:flex;gap:8px;overflow:auto;padding:11px 0;white-space:nowrap}nav a{font-size:.82rem;color:var(--muted);padding:6px 10px;border-radius:8px}nav a:hover{background:var(--surface2);color:var(--cyan);text-decoration:none}
+section{padding:64px 0;border-bottom:1px solid var(--line);scroll-margin-top:70px}.intro{max-width:850px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,var(--surface),#0e1929);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 34px #0002}.card p{color:var(--muted);margin:8px 0}.accent{color:var(--cyan)}.muted{color:var(--muted)}.definition{margin:22px 0;padding:18px 22px;background:#102a3c;border-left:4px solid var(--cyan);border-radius:0 14px 14px 0;font-size:1.05rem}.tag{font-size:.7rem;font-weight:800;letter-spacing:1px;padding:4px 9px;border-radius:6px;display:inline-block;margin-bottom:10px}.tag.red{background:#492434;color:#ffb4c1}.tag.green{background:#123d32;color:#a5f4cf}.tag.blue{background:#153651;color:#a5dcff}.tag.purple{background:#35264d;color:#dbc3ff}
+.timeline{position:relative;margin:30px 0 8px;padding-left:26px}.timeline:before{content:"";position:absolute;left:8px;top:7px;bottom:7px;width:2px;background:linear-gradient(var(--cyan),var(--purple),var(--amber))}.event{position:relative;margin:0 0 22px;padding:0 0 0 18px}.event:before{content:"";position:absolute;left:-23px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 5px #5de0e822}.year{color:var(--cyan);font-weight:900;font-size:.84rem;letter-spacing:1px}.event p{color:var(--muted);margin:4px 0}
+.flow{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;gap:8px;align-items:center;margin:25px 0}.node{min-height:112px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px;background:var(--surface2);border:1px solid var(--line);border-radius:14px}.node small{color:var(--muted)}.arrow{font-size:2rem;text-align:center;color:var(--cyan);animation:drift 1.6s ease-in-out infinite}@keyframes drift{0%,100%{transform:translateX(-4px);opacity:.55}50%{transform:translateX(5px);opacity:1}}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.btn{border:1px solid #45617d;background:#1b3550;color:var(--ink);border-radius:10px;padding:10px 15px;font-weight:700;cursor:pointer}.btn:hover,.btn.active{border-color:var(--cyan);background:#12445a}.btn.danger{border-color:#9b4c61;background:#482535}.metric{font-size:2.4rem;font-weight:900;letter-spacing:-1px;color:var(--cyan)}.metric.red{color:var(--red)}.barrow{display:grid;grid-template-columns:150px 1fr 58px;gap:10px;align-items:center;margin:14px 0;color:var(--muted);font-size:.9rem}.bar{height:15px;background:#263c55;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .65s ease}.bar.red i{background:linear-gradient(90deg,#e75d79,#ff9c8f)}
+svg{max-width:100%;height:auto}.diagram{background:#0c1928;border:1px solid var(--line);border-radius:16px;padding:14px}
+.code{white-space:pre-wrap;overflow-wrap:anywhere;background:#07101b;border:1px solid var(--line);padding:17px;border-radius:12px;color:#d5e9fa;font: .85rem/1.65 Consolas,monospace}.comment{color:#72d4a9}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:.9rem}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--cyan);background:#12243a}td{color:var(--muted)}
+.callout{padding:16px 18px;border-radius:13px;background:#30291b;border:1px solid #6f5a32;color:#ffe1a0;margin:18px 0}.note{font-size:.85rem;color:var(--muted)}
+details{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:15px 18px;margin:10px 0}summary{cursor:pointer;font-weight:750}details p{color:var(--muted)}
+.quiz label{display:block;padding:9px 12px;background:var(--surface2);border-radius:9px;margin:8px 0;color:var(--muted);cursor:pointer}.quiz input{accent-color:var(--cyan);margin-right:9px}.feedback{font-weight:700;margin-top:7px}.good{color:var(--green)}.badtext{color:var(--red)}
+.footer{padding:40px 0;color:var(--muted);font-size:.86rem}.refs li{margin:10px 0;color:var(--muted)}.rtl{direction:rtl;text-align:right;font-family:Tahoma,Arial,sans-serif;color:#c8d8e8}
+@media(max-width:800px){.grid,.grid3{grid-template-columns:1fr}.flow{grid-template-columns:1fr;gap:4px}.arrow{transform:rotate(90deg);font-size:1.4rem}.barrow{grid-template-columns:105px 1fr 48px}.hero{padding-top:48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+ <div class="eyebrow">Research guide · Classical ML → Foundation models</div>
+ <h1>Data Leakage<br><span>in Machine Learning</span></h1>
+ <p class="lead">A visual research journey through prediction-time leakage, scientific reproducibility, benchmark contamination in LLMs, dynamic evaluation, and automated pipeline auditing.</p>
+ <div class="meta"><span class="chip">Research cut-off: 18 Dec 2026</span><span class="chip">Interactive case study</span><span class="chip">Technical definitions + examples</span><span class="chip">English edition</span></div>
+</div></header>
+<nav><div class="wrap">
+<a href="#definition">Definition</a><a href="#timeline">Research timeline</a><a href="#classical">Classical leakage</a><a href="#bank">Bank case study</a><a href="#llm">LLM contamination</a><a href="#auditing">Auditing</a><a href="#workflow">Prevention</a><a href="#quiz">Knowledge check</a><a href="#references">References</a>
+</div></nav>
+<main class="wrap">
+<section id="definition">
+ <div class="eyebrow">01 · Core concept</div><h2>One principle governs every form of leakage</h2>
+ <p class="intro">A predictive model must be evaluated using only information that would legitimately be available at the moment the prediction is made. The prediction timestamp—not merely the train/test boundary—is the central design constraint.</p>
+ <div class="definition"><b>Data leakage</b> is the introduction into model development or evaluation of information that would not legitimately be available for the intended prediction task. It can produce misleading performance estimates and poor real-world generalization.</div>
+ <div class="flow">
+  <div class="node"><b>Information available</b><small>At prediction time</small></div><div class="arrow">→</div>
+  <div class="node"><b>Model prediction</b><small>Uses permitted inputs</small></div><div class="arrow">→</div>
+  <div class="node"><b>Future outcome</b><small>Unknown at prediction time</small></div>
+ </div>
+ <div class="card"><span class="tag blue">THE ENGINEERING TEST</span><h3>For every feature, ask:</h3><p>“Could the deployed system know this value, with this exact meaning, at the moment it must produce the prediction?” If not, the feature or data-generation process needs investigation.</p><p class="rtl">بالمصري: هل المعلومة دي كانت متاحة فعلاً وقت ما الموديل مطلوب منه يتوقع؟ لو لأ، يبقى غالباً فيه تسريب معلومات.</p></div>
+</section>
+
+<section id="timeline">
+ <div class="eyebrow">02 · Evolution of the research</div><h2>From data-mining methodology to foundation-model evaluation</h2>
+ <p class="intro">The milestones below are selected research landmarks, not an exhaustive bibliography. Dates distinguish early preprints from peer-reviewed publication where relevant.</p>
+ <div class="timeline">
+  <div class="event"><div class="year">2012 · FOUNDATIONAL FORMULATION</div><h3>Kaufman, Rosset, Perlich & Stitelman — “Leakage in Data Mining”</h3><p>ACM TKDD. A formal treatment of leakage as using information about the target that should not legitimately be available; discusses formulation, detection, avoidance, learn–predict separation, and causal framing.</p><a href="https://doi.org/10.1145/2382577.2382579" target="_blank">DOI: 10.1145/2382577.2382579 ↗</a></div>
+  <div class="event"><div class="year">2022 PREPRINT → 2023 JOURNAL</div><h3>Kapoor & Narayanan — Reproducibility crisis</h3><p>The 2022 preprint reported 329 affected papers; the 2023 Patterns journal version reported at least 294 papers across 17 fields, and proposed an eight-type taxonomy and model information sheets. These are different versions and counts—not contradictory numbers to merge.</p><a href="https://doi.org/10.1016/j.patter.2023.100804" target="_blank">Patterns (2023) ↗</a> · <a href="https://arxiv.org/abs/2207.07048" target="_blank">2022 preprint ↗</a></div>
+  <div class="event"><div class="year">2024 · REPORTING STANDARDS + LLM CONTAMINATION</div><h3>REFORMS and benchmark contamination survey</h3><p>REFORMS introduced a 32-question checklist across eight modules, developed by consensus among 19 researchers. Separately, Xu et al. surveyed benchmark data contamination in LLMs, including detection, mitigation, and alternatives to traditional static benchmarks.</p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11092361/" target="_blank">REFORMS ↗</a> · <a href="https://arxiv.org/abs/2406.04244" target="_blank">Xu et al. survey ↗</a></div>
+  <div class="event"><div class="year">2025 · DYNAMIC EVALUATION + AUTOMATED PIPELINE TOOLS</div><h3>Chen et al. (EMNLP) and LeakageDetector</h3><p>Chen et al. reviewed the shift from static to dynamic LLM benchmarks and discussed design principles and limitations. Separate software-engineering work introduced LeakageDetector for ML pipelines and a later Jupyter/VS Code-oriented version with detection and correction assistance.</p><a href="https://aclanthology.org/2025.emnlp-main.511/" target="_blank">EMNLP 2025 ↗</a> · <a href="https://doi.org/10.1109/SANER64311.2025.00089" target="_blank">LeakageDetector / SANER ↗</a> · <a href="https://doi.org/10.1109/ICSME64153.2025.00102" target="_blank">LeakageDetector 2.0 / ICSME ↗</a></div>
+  <div class="event"><div class="year">2026 · EMERGING AGENTIC BENCHMARK AUDITING</div><h3>Automated Benchmark Audit (ABA) and evolving benchmarks</h3><p>2026 preprints describe agentic auditing of benchmark task specifications, environments, and grading logic, and iterative benchmark evolution to reduce saturation and contamination risk. These are adjacent developments in evaluation reliability; they should not be described as proof that all ML leakage can now be automatically detected.</p><a href="https://arxiv.org/abs/2605.26079" target="_blank">Automated Benchmark Auditing (May 2026) ↗</a> · <a href="https://arxiv.org/abs/2610.19433" target="_blank">EvoProbe (Oct 2026) ↗</a></div>
+ </div>
+ <div class="callout"><b>Research precision:</b> “2012 was the first paper” is too strong unless a literature review establishes priority. A safer statement is: “Kaufman et al. (2012) is an influential early formal treatment of leakage in data mining.”</div>
+</section>
+
+<section id="classical">
+ <div class="eyebrow">03 · Classical machine learning</div><h2>Where can information leak?</h2>
+ <div class="grid">
+  <div class="card"><span class="tag red">TARGET / TEMPORAL LEAKAGE</span><h3>Post-outcome information</h3><p>A feature is recorded after the target event or is a consequence of it. Example: using a chargeback status to predict whether a transaction will later be identified as fraud.</p></div>
+  <div class="card"><span class="tag red">TRAIN–TEST CONTAMINATION</span><h3>Test data influences learning</h3><p>Scaling, imputation, feature selection, or dimensionality reduction is fitted on the full dataset before splitting. Test-distribution information influences the fitted transformation.</p></div>
+  <div class="card"><span class="tag red">GROUP / DUPLICATE LEAKAGE</span><h3>Related samples cross the split</h3><p>Rows from the same patient, customer, device, or near-duplicate source appear in both training and test sets when deployment requires generalization to unseen groups.</p></div>
+  <div class="card"><span class="tag red">SELECTION / VALIDATION LEAKAGE</span><h3>Repeatedly adapt to the test set</h3><p>Repeated model selection using the final test score turns the test set into a development signal. The final estimate is no longer an untouched evaluation.</p></div>
+ </div>
+ <h3 style="margin-top:30px">A safe preprocessing pipeline</h3>
+ <div class="grid">
+  <div class="card"><span class="tag red">UNSAFE</span><div class="code">scaler = StandardScaler()
+X_all = scaler.fit_transform(X)
+X_train, X_test, y_train, y_test = train_test_split(X_all, y)</div><p>The scaler learns statistics from both train and test rows.</p></div>
+  <div class="card"><span class="tag green">SAFER</span><div class="code">X_train, X_test, y_train, y_test = train_test_split(X, y)
+
+model = make_pipeline(
+    StandardScaler(),
+    LogisticRegression()
+)
+model.fit(X_train, y_train)
+score = model.score(X_test, y_test)</div><p>The transformation is fitted on training data and then applied to held-out data.</p></div>
+ </div>
+ <p class="note">A Pipeline helps prevent preprocessing leakage when used correctly inside cross-validation. It cannot detect a semantically invalid feature that contains future information.</p>
+</section>
+
+<section id="bank">
+ <div class="eyebrow">04 · Central case study</div><h2>The column that fooled every model</h2>
+ <p class="intro">The Portuguese Bank Marketing dataset records direct-marketing phone campaigns. The intended decision is to choose whom to call. That decision must be made before the call starts.</p>
+ <div class="grid">
+  <div class="card"><span class="tag blue">DATASET</span><div class="metric">45,211</div><p>Instances in the UCI Bank Marketing dataset (bank-full version); 16 input features and a binary subscription target. UCI also documents a 41,188-row bank-additional-full version.</p><a href="https://archive.ics.uci.edu/dataset/222/bank+marketing" target="_blank">UCI dataset record ↗</a></div>
+  <div class="card"><span class="tag red">LEAKY FEATURE</span><div class="metric red">duration</div><p>Call duration is only known after the call. UCI explicitly warns that it should be discarded when the goal is a realistic pre-call prediction.</p><a href="https://uci-ics-mlr-prod.aws.uci.edu/dataset/222/bank+marketing" target="_blank">UCI variable description ↗</a></div>
+ </div>
+ <h3 style="margin-top:26px">The prediction-time timeline</h3>
+ <div class="flow">
+  <div class="node"><b>1 · Select customer</b><small>Prediction required here</small></div><div class="arrow">→</div>
+  <div class="node"><b>2 · Phone rings</b><small>Call begins</small></div><div class="arrow">→</div>
+  <div class="node"><b>3 · Call ends</b><small>Duration and outcome known</small></div>
+ </div>
+ <div class="diagram">
+ <svg viewBox="0 0 900 210" role="img" aria-label="Timeline showing features available before the call and duration known after the call">
+  <line x1="70" y1="82" x2="820" y2="82" stroke="#45617d" stroke-width="4"/>
+  <line x1="70" y1="82" x2="350" y2="82" stroke="#5de0a7" stroke-width="5"/>
+  <line x1="350" y1="82" x2="820" y2="82" stroke="#ff7185" stroke-width="5"/>
+  <circle cx="70" cy="82" r="10" fill="#5de0a7"/><circle cx="350" cy="82" r="10" fill="#81b5ff"/><circle cx="820" cy="82" r="10" fill="#ff7185"/>
+  <text x="70" y="45" fill="#5de0a7" font-size="17" font-weight="bold">PRE-CALL</text><text x="350" y="45" fill="#81b5ff" font-size="17" font-weight="bold" text-anchor="middle">CALL START</text><text x="820" y="45" fill="#ff7185" font-size="17" font-weight="bold" text-anchor="end">POST-CALL</text>
+  <text x="70" y="125" fill="#eef5fc" font-size="16">age · job · balance</text><text x="70" y="151" fill="#b4c4d6" font-size="14">month · contact · prior outcome</text>
+  <text x="820" y="125" fill="#ff9aaa" font-size="17" text-anchor="end">duration</text><text x="820" y="151" fill="#b4c4d6" font-size="14" text-anchor="end">call outcome is known</text>
+  <text x="450" y="193" fill="#ffd27c" font-size="14" text-anchor="middle">A pre-call model must not use post-call information.</text>
+ </svg></div>
+ <h3 style="margin-top:28px">Interactive result reported by the supplied case study</h3>
+ <p class="intro">The study text you supplied reports an in-browser experiment on 4,000 synthetic calls and a separate set of results from its real-data experiments. Toggle the feature below to inspect the reported illustrative score change.</p>
+ <div class="card">
+  <div class="controls"><button class="btn active" id="honest" onclick="setLeak(false)">Honest pre-call features</button><button class="btn danger" id="leaky" onclick="setLeak(true)">Add call duration (leaky)</button></div>
+  <div class="grid">
+   <div><div class="note">Reported browser-demo ROC-AUC</div><div class="metric" id="auc">0.750</div><p id="aucCaption" class="muted">Honest columns only</p></div>
+   <div><div class="note">Reported change when duration is added</div><div class="metric red" id="delta">+0.000</div><p class="muted">Illustrative result from the supplied study text</p></div>
+  </div>
+  <div class="barrow"><span>Honest features</span><div class="bar"><i style="width:75%"></i></div><b>0.750</b></div>
+  <div class="barrow"><span>With duration</span><div class="bar red"><i id="leakBar" style="width:75%"></i></div><b id="leakVal">0.750</b></div>
+  <p class="note">This control visualizes the figures reported in the supplied article; it is not retraining a model in this page. The supplied text reports +0.129 in its synthetic browser experiment and about +0.14 across model families in its real-data experiments.</p>
+ </div>
+ <h3 style="margin-top:28px">The second trap: random split versus time-aware evaluation</h3>
+ <div class="card">
+  <div class="barrow"><span>Random split</span><div class="bar"><i style="width:75%"></i></div><b>0.750</b></div>
+  <div class="barrow"><span>Past → future</span><div class="bar red"><i style="width:64.8%"></i></div><b>0.648</b></div>
+  <p class="note">These values are reported in the supplied case-study text. A time-based split can expose distribution shift that a random split hides. Always identify which dataset version, split, target prevalence, and metric definition produced a number.</p>
+ </div>
+ <div class="callout"><b>Interpretation:</b> If every model family gains a similar advantage from one unavailable feature, the experiment may be measuring access to the leak—not genuine architectural superiority.</div>
+</section>
+
+<section id="llm">
+ <div class="eyebrow">05 · Foundation models</div><h2>Benchmark contamination in LLMs</h2>
+ <p class="intro">The same information-boundary principle appears in language-model evaluation. A benchmark is intended to measure generalization, but its questions, answers, explanations, or close variants may have appeared in model training data or later training stages.</p>
+ <div class="grid">
+  <div class="card"><span class="tag purple">STATIC BENCHMARK</span><h3>Repeated public test set</h3><p>A benchmark is published, copied across repositories, discussed online, and potentially included in pretraining or fine-tuning corpora. High scores may partly reflect prior exposure rather than generalization.</p></div>
+  <div class="card"><span class="tag blue">CONTAMINATION SIGNALS</span><h3>Exact or near-duplicate overlap</h3><p>Potential signals include exact-string matches, n-gram overlap, semantic similarity, memorized answers, benchmark-specific phrasing, or suspicious performance patterns. None alone proves contamination.</p></div>
+  <div class="card"><span class="tag green">MITIGATION</span><h3>Dynamic and private evaluation</h3><p>Use newly authored or refreshed tasks, hidden test items, controlled access, temporal cutoffs, and evaluation protocols that test task transfer rather than recall of fixed examples.</p></div>
+  <div class="card"><span class="tag purple">IMPORTANT LIMIT</span><h3>Contamination is hard to prove</h3><p>Training corpora may be undisclosed, overlap detectors have false positives and false negatives, and memorization is not identical to benchmark contamination. Report evidence and uncertainty.</p></div>
+ </div>
+ <h3 style="margin-top:28px">Static → dynamic evaluation</h3>
+ <div class="flow">
+  <div class="node"><b>Static benchmark</b><small>Fixed public items</small></div><div class="arrow">→</div>
+  <div class="node"><b>Refresh / generate</b><small>New tasks, variants, hidden items</small></div><div class="arrow">→</div>
+  <div class="node"><b>Dynamic evaluation</b><small>Current capability under controlled protocol</small></div>
+ </div>
+ <p class="note">Dynamic evaluation reduces some risks but introduces new requirements: task quality, reproducibility, difficulty calibration, versioning, and stable scoring rules.</p>
+</section>
+
+<section id="auditing">
+ <div class="eyebrow">06 · Detection and automated auditing</div><h2>From manual review to tool-assisted checks</h2>
+ <div class="grid">
+  <div class="card"><span class="tag blue">2012 · METHODOLOGY</span><h3>Learn–predict separation</h3><p>Define the prediction goal and information availability before modeling. Manage data so learning cannot use information unavailable at prediction time.</p></div>
+  <div class="card"><span class="tag green">2023–2024 · REPORTING</span><h3>Model information sheets & REFORMS</h3><p>Document data provenance, split design, preprocessing, target timing, validation, and limitations. REFORMS provides 32 reporting questions across eight modules.</p><a href="https://reforms.cs.princeton.edu/" target="_blank">REFORMS project ↗</a></div>
+  <div class="card"><span class="tag purple">2025 · PIPELINE ANALYSIS</span><h3>LeakageDetector tools</h3><p>Research prototypes analyze ML code and notebooks for patterns such as overlap, preprocessing leakage, and repeated test use, and offer correction assistance. Static tools are aids—not proofs of leakage absence.</p><a href="https://github.com/SE4AIResearchlDataLeakage_Fall2023" target="_blank">LeakageDetector code ↗</a> · <a href="https://leakage-detector.vercel.app/" target="_blank">LeakageDetector 2.0 site ↗</a></div>
+  <div class="card"><span class="tag purple">2026 · AGENTIC BENCHMARK AUDITS</span><h3>Automated task and benchmark review</h3><p>Recent preprints explore agents that inspect benchmark specifications, execution environments, and grading logic, or iteratively evolve task sets. This broadens evaluation auditing beyond data overlap alone.</p><a href="https://arxiv.org/abs/2605.26079" target="_blank">ABA preprint ↗</a> · <a href="https://arxiv.org/abs/2610.19433" target="_blank">EvoProbe preprint ↗</a></div>
+ </div>
+ <div class="callout"><b>Do not overclaim automation:</b> a detector can flag suspicious code patterns, but semantic questions—“Was this value available at prediction time?” and “Does this split match deployment?”—still require task knowledge and human review.</div>
+</section>
+
+<section id="workflow">
+ <div class="eyebrow">07 · Practical audit framework</div><h2>A defensible end-to-end workflow</h2>
+ <table><thead><tr><th>Stage</th><th>Required question / action</th><th>Evidence to document</th></tr></thead><tbody>
+ <tr><td>1. Define the task</td><td>What exactly is predicted, for whom, and at what timestamp?</td><td>Prediction unit, target, prediction horizon, decision time.</td></tr>
+ <tr><td>2. Audit features</td><td>Was every feature available at that timestamp?</td><td>Feature dictionary, provenance, creation time, owner.</td></tr>
+ <tr><td>3. Split data</td><td>Does the split mimic deployment?</td><td>Temporal, group, stratified or external split rationale.</td></tr>
+ <tr><td>4. Fit transforms</td><td>Are preprocessing parameters learned from training folds only?</td><td>Pipeline code and cross-validation procedure.</td></tr>
+ <tr><td>5. Protect evaluation</td><td>Was the final test set kept out of model selection?</td><td>Access policy, number of test evaluations, version.</td></tr>
+ <tr><td>6. Stress-test</td><td>Do results survive ablation, time split, group split and baseline comparisons?</td><td>Metrics, confidence intervals, feature ablations, baselines.</td></tr>
+ <tr><td>7. Monitor</td><td>Does production performance match the validated setting?</td><td>Drift, calibration, subgroup performance, incident log.</td></tr>
+ </tbody></table>
+ <div class="grid">
+  <div class="card"><h3>Red flags</h3><p>Near-perfect metrics; a feature that dominates unexpectedly; train/test duplicates; huge random-vs-time split gaps; inconsistent folds; post-outcome variables; repeated tuning against the test set.</p></div>
+  <div class="card"><h3>Useful safeguards</h3><p>Scikit-learn Pipeline; GroupKFold or group-aware split; TimeSeriesSplit or rolling-origin evaluation; immutable holdout; feature lineage; ablation; independent review; model cards / information sheets.</p></div>
+ </div>
+</section>
+
+<section id="quiz">
+ <div class="eyebrow">08 · Researcher-level understanding check</div><h2>Can you diagnose the scenario?</h2>
+ <div class="card quiz" id="quizBox">
+  <div id="questions"></div><button class="btn active" onclick="grade()">Check my answers</button><div id="result"></div>
+ </div>
+</section>
+
+<section id="references">
+ <div class="eyebrow">09 · References and further reading</div><h2>Primary sources</h2>
+ <ol class="refs">
+  <li>Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). <i>Leakage in Data Mining: Formulation, Detection, and Avoidance.</i> ACM TKDD, 6(4), Article 15. <a href="https://doi.org/10.1145/2382577.2382579">https://doi.org/10.1145/2382577.2382579</a></li>
+  <li>Kapoor, S., & Narayanan, A. (2023). <i>Leakage and the Reproducibility Crisis in Machine-Learning-Based Science.</i> Patterns, 4(9), 100804. <a href="https://doi.org/10.1016/j.patter.2023.100804">DOI</a></li>
+  <li>Kapoor, S. et al. (2024). <i>REFORMS: Consensus-based Recommendations for Machine-learning-based Science.</i> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11092361/">Open article</a></li>
+  <li>Xu, C., Guan, S., Greene, D., & Kechadi, M.-T. (2024). <i>Benchmark Data Contamination of Large Language Models: A Survey.</i> arXiv:2406.04244. <a href="https://arxiv.org/abs/2406.04244">Preprint</a></li>
+  <li>Chen, S. et al. (2025). <i>Benchmarking Large Language Models Under Data Contamination: A Survey from Static to Dynamic Evaluation.</i> EMNLP 2025, 10080–10098. <a href="https://aclanthology.org/2025.emnlp-main.511/">ACL Anthology</a></li>
+  <li>AlOmar, E. A. et al. (2025). <i>LeakageDetector: An Open Source Data Leakage Analysis Tool in Machine Learning Pipelines.</i> SANER 2025. <a href="https://doi.org/10.1109/SANER64311.2025.00089">DOI</a></li>
+  <li>AlOmar, E. A. et al. (2025). <i>LeakageDetector 2.0: Analyzing Data Leakage in Jupyter-Driven Machine Learning Pipelines.</i> ICSME 2025. <a href="https://doi.org/10.1109/ICSME64153.2025.00102">DOI</a></li>
+  <li>Moro, S., Rita, P., & Cortez, P. (2014). <i>A Data-Driven Approach to Predict the Success of Bank Telemarketing.</i> Decision Support Systems, 62, 22–31. Dataset: <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing">UCI Bank Marketing</a>.</li>
+  <li>Wang, J. et al. (2026). <i>Automated Benchmark Auditing for AI Agents and Large Language Models.</i> arXiv:2605.26079. <a href="https://arxiv.org/abs/2605.26079">Preprint</a>.</li>
+  <li>Guo, Q. et al. (2026). <i>EvoProbe: Evaluation-Driven Benchmark Evolution for LLM Agents.</i> arXiv:2610.19433. <a href="https://arxiv.org/abs/2610.19433">Preprint</a>.</li>
+  <li>Mucci, T. (2024). <i>What is data leakage in machine learning?</i> IBM, 30 September 2024. Source text supplied with this project. <a href="https://www.ibm.com/think/topics/data-leakage-machine-learning">IBM article</a>.</li>
+  <li>Zaman Srity, I. (n.d.). <i>The Column That Fooled Every Model.</i> CSE445 study case text supplied with this project. <a href="https://israt24hub.github.io/data-leakage-explained/">Interactive case study</a>.</li>
+ </ol>
+ <p class="note">Scope note: This guide is a curated research synthesis through 18 December 2026, not a claim to enumerate every paper or tool. 2026 items cited above are preprints unless a later peer-reviewed venue is explicitly stated. Empirical Bank Marketing performance figures are attributed to the supplied case-study text, not presented as independently reproduced measurements here.</p>
+</section>
+</main>
+<footer class="footer"><div class="wrap">Data Leakage in Machine Learning · Research and interactive learning resource · Last research cut-off: 18 December 2026.</div></footer>
+<script>
+function setLeak(on){
+ document.getElementById('honest').classList.toggle('active',!on);
+ document.getElementById('leaky').classList.toggle('active',on);
+ document.getElementById('auc').textContent=on?'0.879':'0.750';
+ document.getElementById('auc').classList.toggle('red',on);
+ document.getElementById('aucCaption').textContent=on?'With post-call duration included':'Honest columns only';
+ document.getElementById('delta').textContent=on?'+0.129':'+0.000';
+ document.getElementById('leakBar').style.width=on?'87.9%':'75%';
+ document.getElementById('leakVal').textContent=on?'0.879':'0.750';
+}
+const qs=[
+ {q:'The task is to predict before a bank call whether a customer will subscribe. Which feature is invalid for this prediction?',a:['Age','Call duration after the call','Previous campaign outcome'],c:1,e:'Call duration is only observed after the call. UCI explicitly warns against using it for realistic pre-call prediction.'},
+ {q:'You fit an imputer on all rows before splitting. What is the main issue?',a:['Train–test contamination','Only class imbalance','No issue because imputation is unsupervised'],c:0,e:'The imputer learns parameters using test-set information.'},
+ {q:'A benchmark item may have appeared in an LLM training corpus. What can you conclude from a text match alone?',a:['Contamination is proven','The model definitely memorized the answer','It is a signal that needs investigation, not proof'],c:2,e:'Overlap signals have false positives and do not alone establish training exposure or memorization.'},
+ {q:'What is a major benefit of dynamic evaluation?',a:['It makes evaluation perfectly reproducible by default','It can reduce dependence on a fixed, widely exposed item set','It eliminates the need for expert review'],c:1,e:'Dynamic tasks can reduce static benchmark exposure, but quality, calibration, versioning and reproducibility still matter.'},
+ {q:'Can an automated code scanner guarantee the absence of semantic target leakage?',a:['Yes, always','No; prediction-time meaning requires task and domain review','Only if it uses an LLM'],c:1,e:'Tools can flag patterns, but feature timing and real deployment availability require semantic review.'}
+];
+document.getElementById('questions').innerHTML=qs.map((q,i)=>`<div style="padding:15px 0;border-bottom:1px solid var(--line)"><b>${i+1}. ${q.q}</b>${q.a.map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}">${a}</label>`).join('')}<div class="feedback" id="f${i}"></div></div>`).join('');
+function grade(){let n=0;qs.forEach((q,i)=>{const v=document.querySelector(`input[name=q${i}]:checked`),f=document.getElementById('f'+i);if(v&&+v.value===q.c){n++;f.className='feedback good';f.textContent='Correct — '+q.e}else{f.className='feedback badtext';f.textContent='Review — '+q.e}});document.getElementById('result').innerHTML=`<h3 style="color:var(--cyan);margin-top:18px">Score: ${n} / ${qs.length}</h3><p class="muted">Try to explain each answer aloud and defend the reasoning with the prediction-time boundary.</p>`}
+</script>
+</body></html>
